@@ -62,8 +62,65 @@ function updateProgress(){let p=Math.round(completed.size/lessons.length*100);do
 document.getElementById('search').oninput=e=>renderTopics(e.target.value);showLesson(0);updateProgress();
 const projects=[['🧮','Simple Calculator','Variables, input और operators से calculator बनाओ।','Beginner'],['🎯','Number Guessing Game','Loops और if-else से guessing game बनाओ।','Beginner'],['❓','Quiz App','Questions, lists और score tracking।','Basic'],['💰','Expense Tracker','Dictionary और file handling से खर्च track करो।','Intermediate'],['🌦️','Weather App','API और JSON से weather data समझो।','Advanced'],['🤖','Simple Chatbot','Functions और conditions से rule-based chatbot।','Intermediate']];
 document.getElementById('projectGrid').innerHTML=projects.map(p=>'<article class="card"><div class="emoji">'+p[0]+'</div><span class="pill">'+p[3]+'</span><h3>'+p[1]+'</h3><p>'+p[2]+'</p></article>').join('');
-let pyodidePromise=null;document.getElementById('run').onclick=async()=>{const out=document.getElementById('output'),btn=document.getElementById('run');btn.disabled=true;out.textContent='Loading Python engine…';try{if(!pyodidePromise){pyodidePromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js';s.onload=()=>loadPyodide().then(resolve).catch(reject);s.onerror=reject;document.head.appendChild(s)})}const py=await pyodidePromise;let captured='';py.setStdout({batched:s=>captured+=s+'\n'});py.setStderr({batched:s=>captured+=s+'\n'});await py.runPythonAsync(document.getElementById('code').value);out.textContent=captured.trim()||'(Code ran successfully — no output)'}catch(e){out.textContent='Error: '+e.message}finally{btn.disabled=false}};
-const defaultCode='name = "Vishal"\nprint("Hello", name)\nprint("Welcome to CodePlay!")';document.getElementById('reset').onclick=()=>document.getElementById('code').value=defaultCode;
+// Python runner: load Pyodide once and run each submission in a fresh namespace.
+let pyodidePromise = null;
+
+async function getPython() {
+  if (!pyodidePromise) {
+    pyodidePromise = new Promise((resolve, reject) => {
+      if (typeof window.loadPyodide === "function") {
+        window.loadPyodide().then(resolve).catch(reject);
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js";
+      script.onload = () => {
+        if (typeof window.loadPyodide !== "function") {
+          reject(new Error("Python engine loaded, but loadPyodide was not found."));
+          return;
+        }
+        window.loadPyodide().then(resolve).catch(reject);
+      };
+      script.onerror = () => reject(new Error("Could not load Python engine. Check your internet connection."));
+      document.head.appendChild(script);
+    });
+  }
+  return pyodidePromise;
+}
+
+document.getElementById("run").onclick = async () => {
+  const out = document.getElementById("output");
+  const btn = document.getElementById("run");
+  const code = document.getElementById("code").value;
+  let captured = "";
+  btn.disabled = true;
+  out.textContent = "Loading Python engine…";
+  out.style.color = "var(--green)";
+  try {
+    const py = await getPython();
+    py.setStdout({ batched: text => { captured += text + "\\n"; } });
+    py.setStderr({ batched: text => { captured += text + "\\n"; } });
+    py.globals.set("__codeplay_user_code", code);
+    try {
+      await py.runPythonAsync("exec(compile(__codeplay_user_code, '<CodePlay>', 'exec'), {})");
+    } finally {
+      py.globals.delete("__codeplay_user_code");
+    }
+    out.textContent = captured.trim() || "(Code ran successfully — no output)";
+  } catch (error) {
+    out.textContent = (captured ? captured + "\\n" : "") + "Python Error:\\n" + String(error);
+    out.style.color = "#ff8b8b";
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+const defaultCode = 'name = "Vishal"\\nprint("Hello", name)\\nprint("Welcome to CodePlay!")';
+document.getElementById("reset").onclick = () => {
+  document.getElementById("code").value = defaultCode;
+  document.getElementById("output").textContent = "Code reset. Press Run Python.";
+  document.getElementById("output").style.color = "var(--green)";
+};
 const questions=[['Python में output दिखाने के लिए क्या use करते हैं?',['input()','print()','show()','write()'],1],['Text का data type क्या है?',['int','float','str','bool'],2],['List में नया item जोड़ने का method?',['add()','append()','push()','insertEnd()'],1],['Function बनाने के लिए कौन सा keyword?',['function','fun','def','make'],2],['Python में comment किस symbol से शुरू होता है?',['//','#','<!--','**'],1]];
 let qi=0,points=0,answered=false;function drawQ(){answered=false;let q=questions[qi];document.getElementById('qcount').textContent='Question '+(qi+1)+' of '+questions.length;document.getElementById('question').textContent=q[0];document.getElementById('feedback').textContent='';document.getElementById('next').disabled=true;document.getElementById('next').textContent=qi===questions.length-1?'See Result':'Next Question →';document.getElementById('options').innerHTML=q[1].map((o,i)=>'<button class="quizopt" data-i="'+i+'">'+String.fromCharCode(65+i)+'. '+o+'</button>').join('');document.querySelectorAll('.quizopt').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;let correct=+b.dataset.i===q[2];if(correct)points++;b.classList.add(correct?'correct':'wrong');document.querySelectorAll('.quizopt')[q[2]].classList.add('correct');document.getElementById('feedback').textContent=correct?'🎉 सही जवाब!':'सही जवाब: '+q[1][q[2]];document.getElementById('next').disabled=false})}document.getElementById('next').onclick=()=>{if(!answered)return;if(qi<questions.length-1){qi++;drawQ()}else{document.getElementById('question').textContent='आपका Score: '+points+'/'+questions.length;document.getElementById('options').innerHTML='<button class="btn primary" id="again">Try Again</button>';document.getElementById('again').onclick=()=>{qi=0;points=0;drawQ()};document.getElementById('feedback').textContent=points>=4?'Excellent work!':'Keep practising — you can do it!';document.getElementById('next').disabled=true;document.getElementById('qcount').textContent='Quiz completed'}};drawQ();
 document.getElementById('menu').onclick=()=>document.getElementById('navlinks').classList.toggle('open');document.querySelectorAll('.links a').forEach(a=>a.onclick=()=>document.getElementById('navlinks').classList.remove('open'));
