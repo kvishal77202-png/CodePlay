@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kvishal77202-png.github.io/CodePlay/sitemap.xml
