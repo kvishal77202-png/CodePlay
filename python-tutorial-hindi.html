@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python Tutorial in Hindi for Beginners | CodePlay</title>
+<meta name="description" content="Python tutorial in Hindi: zero से Python सीखें। Variables, data types, input, if-else, loops और functions को आसान examples और practice के साथ समझें।">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://kvishal77202-png.github.io/CodePlay/python-tutorial-hindi.html">
+<meta property="og:site_name" content="CodePlay">
+<meta property="og:title" content="Python Tutorial in Hindi for Beginners | CodePlay">
+<meta property="og:description" content="शुरुआत से Python सीखें: आसान हिंदी explanations, code examples और practice।">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://kvishal77202-png.github.io/CodePlay/python-tutorial-hindi.html">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Python Tutorial in Hindi for Beginners","description":"A beginner-friendly Python tutorial in Hindi with examples of variables, data types, input, conditions, loops and functions.","inLanguage":"hi","author":{"@type":"Organization","name":"CodePlay"},"publisher":{"@type":"Organization","name":"CodePlay"},"mainEntityOfPage":"https://kvishal77202-png.github.io/CodePlay/python-tutorial-hindi.html"}
+</script>
+<style>
+:root{--bg:#080b12;--panel:#101725;--line:#243247;--text:#edf4ff;--muted:#aab8ca;--green:#65f5a5;--cyan:#67d8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#14243a 0,transparent 40%),var(--bg);color:var(--text);font:16px/1.8 system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}.wrap{width:min(850px,92%);margin:auto}header{border-bottom:1px solid var(--line);padding:15px 0}a{color:var(--cyan)}.logo{font-weight:900;font-size:22px;color:var(--text);text-decoration:none}.logo span{color:var(--green)}main{padding:32px 0 55px}.tag{color:var(--green);font-size:12px;font-weight:800;letter-spacing:1px}h1{font-size:clamp(30px,7vw,48px);line-height:1.2;margin:12px 0}h2{font-size:25px;line-height:1.3;margin-top:36px}h3{font-size:19px}.muted{color:var(--muted)}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;margin:18px 0}.code{background:#050a12;border:1px solid var(--line);border-radius:12px;padding:15px;overflow:auto;color:#baf7d0;font:14px/1.7 ui-monospace,monospace;white-space:pre}.tip{border-left:3px solid var(--green);padding:10px 14px;background:#10251b;border-radius:7px}.btn{display:inline-block;background:var(--green);color:#07140c;padding:11px 16px;border-radius:10px;text-decoration:none;font-weight:800;margin:8px 8px 0 0}li{margin:6px 0}footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="index.html">Code<span>Play</span>_</a></div></header>
+<main class="wrap">
+<span class="tag">FREE PYTHON COURSE · HINDI</span>
+<h1>Python Tutorial in Hindi for Beginners</h1>
+<p class="muted">अगर आप coding पहली बार सीख रहे हैं, तो इस beginner-friendly guide से Python की शुरुआत करें। हर topic को छोटे example के साथ समझें और code खुद चलाकर देखें।</p>
+<div class="card"><b>इस tutorial में क्या सीखेंगे?</b><ul><li>Python क्या है और इसका उपयोग कहाँ होता है</li><li>print(), variables और data types</li><li>input() से user का जवाब लेना</li><li>if-else और loops</li><li>functions और रोज़ की practice</li></ul></div>
+
+<h2>1. Python क्या है?</h2>
+<p>Python एक programming language है। इससे websites के backend, automation, data analysis और कई तरह के software बनाए जा सकते हैं। इसका syntax पढ़ने में अपेक्षाकृत आसान है, इसलिए beginners इसे सीखना शुरू कर सकते हैं।</p>
+<h2>2. अपना पहला Python program</h2>
+<p><code>print()</code> का उपयोग screen पर text या value दिखाने के लिए होता है।</p>
+<pre class="code">print("Namaste, duniya!")
+print("Main Python seekh raha hoon.")</pre>
+<p>पहली line चलाने पर output में <b>Namaste, duniya!</b> दिखाई देगा। Text को quotes के अंदर लिखते हैं।</p>
+
+<h2>3. Variables क्या होते हैं?</h2>
+<p>Variable किसी value को नाम देकर रखने का तरीका है। नीचे <code>name</code> में text और <code>age</code> में integer रखा गया है।</p>
+<pre class="code">name = "Aman"
+age = 16
+
+print(name)
+print(age)</pre>
+<div class="tip">ध्यान दें: Python में variable का नाम रखते समय spaces न दें। जैसे <code>user_name</code> सही है।</div>
+
+<h2>4. Python के मुख्य Data Types</h2>
+<p>Data type बताता है कि किसी variable में किस तरह की value रखी गई है। शुरुआती स्तर पर ये types समझें:</p>
+<ul><li><code>str</code>: text, जैसे <code>"Hello"</code></li><li><code>int</code>: whole number, जैसे <code>25</code></li><li><code>float</code>: decimal number, जैसे <code>3.14</code></li><li><code>bool</code>: <code>True</code> या <code>False</code></li></ul>
+<pre class="code">city = "Patna"
+students = 25
+price = 19.5
+is_learning = True
+
+print(type(city))
+print(type(students))
+print(type(price))
+print(type(is_learning))</pre>
+
+<h2>5. User से Input लेना</h2>
+<p><code>input()</code> program चलाने वाले व्यक्ति से जानकारी लेता है।</p>
+<pre class="code">name = input("Apna naam likho: ")
+print("Namaste", name)</pre>
+<p>ध्यान रखें: <code>input()</code> text यानी string देता है। उम्र जैसी संख्या पर calculation करनी हो, तो <code>int()</code> से बदलें।</p>
+<pre class="code">age = int(input("Apni age likho: "))
+print("Agle saal age:", age + 1)</pre>
+
+<h2>6. If और Else से Decision लेना</h2>
+<p>Condition सही होने पर <code>if</code> वाला block चलता है, नहीं तो <code>else</code> वाला block।</p>
+<pre class="code">marks = 75
+
+if marks >= 40:
+    print("Pass")
+else:
+    print("Try again")</pre>
+<p>Python में condition के बाद colon <code>:</code> और अंदर के code में सही indentation जरूरी है।</p>
+
+<h2>7. For Loop से काम दोहराना</h2>
+<p>जब किसी काम को कई बार करना हो, तब loop उपयोगी होता है।</p>
+<pre class="code">for number in range(1, 6):
+    print(number)</pre>
+<p>यह example 1 से 5 तक numbers print करता है। <code>range()</code> में आखिरी सीमा शामिल नहीं होती।</p>
+
+<h2>8. Functions बनाना</h2>
+<p>Function code का reusable हिस्सा है। इसे <code>def</code> से बनाते हैं।</p>
+<pre class="code">def greet(name):
+    print("Hello", name)
+
+greet("Aman")
+greet("Riya")</pre>
+<p>एक ही function को अलग-अलग names के साथ दोबारा इस्तेमाल कर सकते हैं।</p>
+
+<h2>9. खुद अभ्यास करें</h2>
+<div class="card"><b>Practice tasks</b><ol><li>अपना नाम और शहर print करें।</li><li>दो numbers के जोड़ का program लिखें।</li><li>Input लेकर जाँचें कि number positive है या negative।</li><li>For loop से 1 से 10 तक numbers print करें।</li><li>दो numbers का average निकालने वाला function बनाएँ।</li></ol></div>
+
+<h2>Python सीखने का अगला कदम</h2>
+<p>पहले इन basics को खुद type करके चलाएँ। फिर strings, lists, dictionaries, while loop, file handling और छोटे projects सीखें। रोज़ थोड़ा अभ्यास करना एक बार में बहुत सारा पढ़ने से बेहतर है।</p>
+<a class="btn" href="index.html#learn">CodePlay पर सभी lessons देखें</a>
+<a class="btn" href="index.html#practice">Python Playground खोलें</a>
+<p class="muted">अधिक जानकारी के लिए <a href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener noreferrer">Python की official tutorial</a> भी देखें।</p>
+</main>
+<footer><div class="wrap">© 2026 CodePlay · Learn. Code. Create.</div></footer>
+</body>
+</html>
