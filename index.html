@@ -135,24 +135,12 @@ document.getElementById("run").onclick = async () => {
   out.style.color = "var(--green)";
   try {
     const py = await getPython();
-    let inputPrompt = "";
-    let inputBuffer = "";
-    let inputIndex = 0;
-    py.setStdout({ batched: text => { captured += text; inputPrompt += text; } });
+    py.setStdout({ batched: text => { captured += text; } });
     py.setStderr({ batched: text => { captured += text; } });
-    // Support Python input() with a phone-friendly browser prompt.
-    py.setStdin({
-      stdin: () => {
-        if (inputIndex >= inputBuffer.length) {
-          const question = inputPrompt.trim() || "Python input:";
-          inputPrompt = "";
-          const answer = window.prompt(question);
-          if (answer === null) return null;
-          inputBuffer = answer + "\\n";
-          inputIndex = 0;
-        }
-        return inputBuffer.charCodeAt(inputIndex++);
-      }
+    // Bridge Python input() to Android/mobile browser prompt().
+    py.globals.set("__codeplay_input", (promptText) => {
+      const answer = window.prompt(String(promptText || "Python input:"));
+      return answer === null ? "" : answer;
     });
     py.globals.set("__codeplay_user_code", code);
     let diagnosticJson;
@@ -160,7 +148,7 @@ document.getElementById("run").onclick = async () => {
       const result = await py.runPythonAsync(`
 import json, traceback
 try:
-    exec(compile(__codeplay_user_code, "<CodePlay>", "exec"), {})
+    exec(compile(__codeplay_user_code, "<CodePlay>", "exec"), {"input": __codeplay_input})
     result = {"ok": True}
 except Exception as error:
     frames = [frame for frame in traceback.extract_tb(error.__traceback__) if frame.filename == "<CodePlay>"]
@@ -175,6 +163,7 @@ json.dumps(result)
       diagnosticJson = typeof result === "string" ? result : result.toString();
     } finally {
       py.globals.delete("__codeplay_user_code");
+      py.globals.delete("__codeplay_input");
     }
     const diagnostic = JSON.parse(diagnosticJson);
     if (diagnostic.ok) {
