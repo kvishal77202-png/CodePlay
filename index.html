@@ -138,14 +138,49 @@ document.getElementById("run").onclick = async () => {
     py.setStdout({ batched: text => { captured += text + "\n"; } });
     py.setStderr({ batched: text => { captured += text + "\n"; } });
     py.globals.set("__codeplay_user_code", code);
-    try {
-      await py.runPythonAsync("exec(compile(__codeplay_user_code, '<CodePlay>', 'exec'), {})");
-    } finally {
-      py.globals.delete("__codeplay_user_code");
+    const diagnosticJson = await py.runPythonAsync(`
+import json, traceback
+try:
+    exec(compile(__codeplay_user_code, "<CodePlay>", "exec"), {})
+    __codeplay_diagnostic = {"ok": True}
+except Exception as error:
+    frames = [frame for frame in traceback.extract_tb(error.__traceback__) if frame.filename == "<CodePlay>"]
+    line = getattr(error, "lineno", None) or (frames[-1].lineno if frames else None)
+    message = getattr(error, "msg", None) or str(error)
+    __codeplay_diagnostic = {
+        "ok": False,
+        "type": type(error).__name__,
+        "message": message,
+        "line": line,
+        "text": traceback.format_exception_only(type(error), error)[-1].strip()
     }
-    out.textContent = captured.trim() || "(Code ran successfully — no output)";
+json.dumps(__codeplay_diagnostic)
+`);
+    py.globals.delete("__codeplay_user_code");
+    const diagnostic = JSON.parse(diagnosticJson);
+    if (diagnostic.ok) {
+      out.textContent = (captured.trim() ? captured.trim() + "\\n\\n" : "") + "✓ Code executed successfully!";
+      out.style.color = "var(--green)";
+    } else {
+      const hints = {
+        SyntaxError: "Syntax जाँचें: brackets, quotes, colon (:) और spelling सही हैं?",
+        IndentationError: "इस line के आगे spaces की गिनती जाँचें। Python में एक block की indentation समान होनी चाहिए।",
+        NameError: "इस नाम का variable/function पहले define करें या spelling जाँचें।",
+        TypeError: "आप जिस operation का उपयोग कर रहे हैं, उसके लिए data types सही रखें।",
+        ValueError: "दी गई value सही format में नहीं है।",
+        ZeroDivisionError: "किसी संख्या को zero से divide नहीं कर सकते।",
+        IndexError: "List/string में मौजूद index का उपयोग करें।",
+        KeyError: "Dictionary में मौजूद key का नाम जाँचें।"
+      };
+      out.textContent = (captured.trim() ? captured.trim() + "\\n\\n" : "") +
+        "✗ " + diagnostic.type + "\\n" +
+        "गलती: " + diagnostic.message + "\\n" +
+        "Line: " + (diagnostic.line || "पता नहीं") + "\\n" +
+        "Hint: " + (hints[diagnostic.type] || "Error message पढ़ें और उस line का code जाँचें।");
+      out.style.color = "#ff8b8b";
+    }
   } catch (error) {
-    out.textContent = (captured ? captured + "\n" : "") + "Python Error:\n" + String(error);
+    out.textContent = (captured ? captured + "\\n" : "") + "Python engine error:\\n" + String(error) + "\\nInternet connection जाँचें और फिर कोशिश करें।";
     out.style.color = "#ff8b8b";
   } finally {
     btn.disabled = false;
