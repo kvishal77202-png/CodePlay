@@ -135,8 +135,25 @@ document.getElementById("run").onclick = async () => {
   out.style.color = "var(--green)";
   try {
     const py = await getPython();
-    py.setStdout({ batched: text => { captured += text + "\n"; } });
-    py.setStderr({ batched: text => { captured += text + "\n"; } });
+    let inputPrompt = "";
+    let inputBuffer = "";
+    let inputIndex = 0;
+    py.setStdout({ batched: text => { captured += text; inputPrompt += text; } });
+    py.setStderr({ batched: text => { captured += text; } });
+    // Support Python input() with a phone-friendly browser prompt.
+    py.setStdin({
+      stdin: () => {
+        if (inputIndex >= inputBuffer.length) {
+          const question = inputPrompt.trim() || "Python input:";
+          inputPrompt = "";
+          const answer = window.prompt(question);
+          if (answer === null) return null;
+          inputBuffer = answer + "\\n";
+          inputIndex = 0;
+        }
+        return inputBuffer.charCodeAt(inputIndex++);
+      }
+    });
     py.globals.set("__codeplay_user_code", code);
     let diagnosticJson;
     try {
