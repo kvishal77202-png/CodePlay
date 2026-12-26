@@ -167,7 +167,7 @@ const challenges = [
 const codeBox = document.getElementById("code");
 function updateCodeCount() {
   const value = codeBox.value;
-  document.getElementById("codeCount").textContent = "Lines: " + (value ? value.split("\\n").length : 1) + " · Characters: " + value.length;
+  document.getElementById("codeCount").textContent = "Lines: " + (value ? value.split("\n").length : 1) + " · Characters: " + value.length;
 }
 codeBox.addEventListener("input", updateCodeCount);
 updateCodeCount();
