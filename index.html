@@ -121,8 +121,8 @@ document.getElementById("run").onclick = async () => {
   out.style.color = "var(--green)";
   try {
     const py = await getPython();
-    py.setStdout({ batched: text => { captured += text + "\\n"; } });
-    py.setStderr({ batched: text => { captured += text + "\\n"; } });
+    py.setStdout({ batched: text => { captured += text + "\n"; } });
+    py.setStderr({ batched: text => { captured += text + "\n"; } });
     py.globals.set("__codeplay_user_code", code);
     try {
       await py.runPythonAsync("exec(compile(__codeplay_user_code, '<CodePlay>', 'exec'), {})");
@@ -131,14 +131,14 @@ document.getElementById("run").onclick = async () => {
     }
     out.textContent = captured.trim() || "(Code ran successfully — no output)";
   } catch (error) {
-    out.textContent = (captured ? captured + "\\n" : "") + "Python Error:\\n" + String(error);
+    out.textContent = (captured ? captured + "\n" : "") + "Python Error:\n" + String(error);
     out.style.color = "#ff8b8b";
   } finally {
     btn.disabled = false;
   }
 };
 
-const defaultCode = 'name = "Vishal"\\nprint("Hello", name)\\nprint("Welcome to CodePlay!")';
+const defaultCode = 'name = "Vishal"\nprint("Hello", name)\nprint("Welcome to CodePlay!")';
 document.getElementById("reset").onclick = () => {
   document.getElementById("code").value = defaultCode;
   document.getElementById("output").textContent = "Code reset. Press Run Python.";
