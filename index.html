@@ -138,15 +138,15 @@ document.getElementById("run").onclick = async () => {
     py.setStdout({ batched: text => { captured += text; } });
     py.setStderr({ batched: text => { captured += text; } });
     // Bridge Python input() to Android/mobile browser prompt().
-    py.globals.set("__codeplay_input", (promptText) => {
-      const answer = window.prompt(String(promptText || "Python input:"));
-      return answer === null ? "" : answer;
-    });
     py.globals.set("__codeplay_user_code", code);
     let diagnosticJson;
     try {
       const result = await py.runPythonAsync(`
 import json, traceback
+from js import window
+def __codeplay_input(prompt_text=""):
+    answer = window.prompt(str(prompt_text))
+    return "" if answer is None else str(answer)
 try:
     exec(compile(__codeplay_user_code, "<CodePlay>", "exec"), {"input": __codeplay_input})
     result = {"ok": True}
@@ -163,7 +163,6 @@ json.dumps(result)
       diagnosticJson = typeof result === "string" ? result : result.toString();
     } finally {
       py.globals.delete("__codeplay_user_code");
-      py.globals.delete("__codeplay_input");
     }
     const diagnostic = JSON.parse(diagnosticJson);
     if (diagnostic.ok) {
